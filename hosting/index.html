@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balu's demo toolkit</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header class="bar"><strong>◇ Balu's demo toolkit</strong><span class="muted">eight small engines, each honest about what it is</span></header>
+<main>
+  <section id="front">
+    <h1>Small engines, working in the open</h1>
+    <p class="lede">Each of these started as a separate portfolio repo. They live here now as working pages: pick one, edit the input, run it, and read what comes back. Every page states what it does and what it cannot do. Nothing here calls a model unless the page says so.</p>
+    <div id="cards" class="cards"></div>
+  </section>
+  <section id="demo" hidden>
+    <a id="back" href="#" class="back">← all demos</a>
+    <h1 id="title"></h1>
+    <p id="blurb" class="lede"></p>
+    <p id="caveat" class="caveat"></p>
+    <div class="columns">
+      <section class="card">
+        <h2>Input</h2>
+        <label for="input">JSON request</label>
+        <textarea id="input" spellcheck="false"></textarea>
+        <button id="run">Run</button>
+        <p id="status" role="status" class="muted"></p>
+      </section>
+      <section class="card">
+        <h2>Result</h2>
+        <pre id="result" tabindex="0">Run the demo to see the result.</pre>
+      </section>
+    </div>
+    <p id="source" class="muted"></p>
+  </section>
+</main>
+<footer><span class="muted">Shared shell · one Worker · each engine is a small module with tests</span></footer>
+</body></html>

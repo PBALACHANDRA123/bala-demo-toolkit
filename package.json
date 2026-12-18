@@ -1,0 +1,14 @@
+{
+  "name": "bala-demo-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Eight small portfolio engines in one Worker with a shared shell and real tests.",
+  "scripts": {
+    "check": "node --check hosting/worker.mjs && node --check demos/catalog.mjs && node -e \"new Function(require('fs').readFileSync('hosting/ui.client','utf8'))\"",
+    "test": "node --test test/engines.test.mjs test/worker.test.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {"esbuild": "0.28.2"},
+  "engines": {"node": ">=22"}
+}

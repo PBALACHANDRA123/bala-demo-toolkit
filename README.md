@@ -1,0 +1,59 @@
+# Balu's demo toolkit
+
+Eight small engines that used to be eight separate portfolio repositories, now one Worker with a
+shared shell and one honest front page.
+
+Live: https://bala-demo-toolkit.pbalachandra002.workers.dev
+
+## What is in it
+
+| Demo | What it actually does | What it cannot do |
+| --- | --- | --- |
+| Smart Traffic Navigation | Dijkstra and A* over a directed graph you supply | No maps, no live traffic, synthetic graphs only |
+| Message Review | KMP phrase matching over a three-phrase allowlist | Cannot assess safety, sends nothing, raises no alert |
+| DAB Phase Shift | Ideal normalised power of a dual active bridge | Lossless model, no hardware, no switching losses |
+| PC Doctor | Turns three usage percentages into a review report | It reads the numbers you give it, it does not sample your machine |
+| GPUFlow Scheduler | FIFO vs shortest-job-first packing on a simulated pool | No GPUs are allocated, no cluster is touched |
+| MCP Audit Logs | SHA-256 hash chain over allowlisted tool events | Proves ordering and tampering, not legitimacy |
+| Knowledge Graph Retrieval | Bounded breadth-first expansion with sources | A local edge list, not a graph database |
+| AI SaaS Usage Planner | Per-tenant quotas and charges from your own rates | A projection, no billing system connected |
+
+Every demo page carries its own caveat line, so nobody has to read this table to know what they are
+looking at.
+
+## Consolidation without changing answers
+
+`parity/` holds the `expected.json` from each original repository, unchanged. The test suite runs the
+JavaScript ports on the same inputs and asserts byte-identical output, so the merge did not quietly
+change anyone's results. Two things surfaced while doing it:
+
+- The DAB model peaks at a 90 degree phase shift (power 1.0), not 45 degrees as a casual reading
+  suggests; the test now states the peak and the 0.75 value at 45 degrees.
+- Several tests were written with `assert.rejects(() => ...)` over a synchronous throw, which does not
+  catch. They now use async callbacks, so a regression really does fail the build.
+
+## Structure
+
+```
+demos/         one module per engine, each exporting evaluate(payload)
+demos/catalog.mjs   the catalogue the page and the API both read
+hosting/       the Worker, the shell page and the client
+parity/        the original repos' expected outputs
+test/          engine parity tests and HTTP tests against the bundled Worker
+```
+
+## Local
+
+```sh
+npm install
+npm test
+npm run build
+```
+
+## Notes
+
+- Public on purpose: these are demos, so there is no sign-in. Requests are rate limited per IP.
+- The four products (DocuExtract, FraudScape, LocalMind, Relay) and the two newer builds
+  (text-to-SQL analyst, ChurnGuard) are deliberately not in here; they have their own repositories and
+  their own deployments.
+- Nothing was archived to build this. The original repositories are untouched.

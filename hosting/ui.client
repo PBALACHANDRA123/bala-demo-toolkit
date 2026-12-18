@@ -1,0 +1,74 @@
+const $ = id => document.getElementById(id);
+let demos = [];
+
+function show(list) {
+  $('front').hidden = false;
+  $('demo').hidden = true;
+  const cards = $('cards');
+  cards.replaceChildren();
+  for (const demo of list) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const title = document.createElement('h3');
+    title.textContent = demo.title;
+    const blurb = document.createElement('p');
+    blurb.textContent = demo.blurb;
+    const link = document.createElement('a');
+    link.href = `#${demo.id}`;
+    link.textContent = 'Open demo →';
+    card.append(title, blurb, link);
+    cards.append(card);
+  }
+}
+
+function open(id) {
+  const demo = demos.find(item => item.id === id);
+  if (!demo) return show(demos);
+  $('front').hidden = true;
+  $('demo').hidden = false;
+  $('title').textContent = demo.title;
+  $('blurb').textContent = demo.blurb;
+  $('caveat').textContent = demo.caveat;
+  $('input').value = JSON.stringify(demo.sample, null, 2);
+  $('result').textContent = 'Run the demo to see the result.';
+  $('status').textContent = '';
+  $('source').textContent = `Original repository: ${demo.repo}`;
+  $('run').dataset.id = demo.id;
+}
+
+async function run() {
+  const id = $('run').dataset.id;
+  const status = $('status');
+  $('run').disabled = true;
+  status.textContent = 'Running…';
+  try {
+    const body = $('input').value;
+    JSON.parse(body);
+    const response = await fetch(`/api/${id}/run`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    $('result').textContent = JSON.stringify(data, null, 2);
+    status.textContent = 'Done.';
+  } catch (error) {
+    status.textContent = error.message;
+    $('result').textContent = 'No result.';
+  } finally {
+    $('run').disabled = false;
+  }
+}
+
+async function boot() {
+  try {
+    const response = await fetch('/api/demos');
+    demos = (await response.json()).demos;
+  } catch {
+    $('cards').textContent = 'Could not load the demo list.';
+    return;
+  }
+  const route = () => open(location.hash.replace('#', ''));
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+$('run').addEventListener('click', run);
+boot();
