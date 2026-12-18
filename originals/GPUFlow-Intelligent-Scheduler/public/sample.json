@@ -1,0 +1,23 @@
+{
+  "gpus": [
+    8,
+    16
+  ],
+  "jobs": [
+    {
+      "id": "training",
+      "memory": 16,
+      "duration": 8
+    },
+    {
+      "id": "evaluation",
+      "memory": 8,
+      "duration": 3
+    },
+    {
+      "id": "export",
+      "memory": 8,
+      "duration": 2
+    }
+  ]
+}

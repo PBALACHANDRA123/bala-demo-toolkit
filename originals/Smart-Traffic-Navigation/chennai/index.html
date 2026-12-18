@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chennai • Smart Traffic Navigation</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>body{background:#0b1727;color:#f5f9ff;font:16px/1.55 system-ui;margin:3vw auto;max-width:1060px;padding:0 16px}a{color:#75e7cc}#map{height:55vh;background:#dae6ef;border-radius:16px}button{padding:12px 16px;border:0;border-radius:10px;font-weight:bold;margin:8px 4px;background:#75e7cc;color:#102334}h1{margin:.4em 0}#stats{font-size:20px;font-weight:600}</style>
+<a href="../demos.html?project=Smart-Traffic-Navigation">← Dijkstra simulator</a>
+<h1>Chennai road explorer</h1>
+<p>Tap the map twice to choose a start and destination, then request a driving route. Calculate sends the chosen coordinates to the public OSRM demo. GPS is optional. Map tiles reveal the viewed area to OpenStreetMap. Avoid sensitive locations.</p>
+<div id="map"></div>
+<button id="gps">Use my location as start</button><button id="go" disabled>Calculate route</button><button id="reset">Reset example</button>
+<div id="routes"></div><p role="status" id="stats">Loading Chennai example…</p>
+<p>Road geometry from <a href="https://project-osrm.org/">OSRM</a> using <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. Travel times are estimates without live traffic. The simulator uses a separate editable graph.</p>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const stats=document.querySelector('#stats'),go=document.querySelector('#go');
+const map=L.map('map').setView([13.072,80.275],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+const overlay=L.featureGroup().addTo(map);
+let points=[],loading=false;
+function mark(p){L.circleMarker(p,{color:'#fff',weight:3,radius:9,fillOpacity:1,fillColor:points.length?'#ac2545':'#00604e'}).bindTooltip(points.length?'End':'Start',{permanent:true}).addTo(overlay);points.push(p)}
+async function draw(sample){
+ if(loading)return;
+ loading=true;go.disabled=true;stats.textContent='Loading route…';
+ try{
+ const url=sample?'route.json':'https://router.project-osrm.org/route/v1/driving/'+points.map(p=>p.lng.toFixed(5)+','+p.lat.toFixed(5)).join(';')+'?overview=full&geometries=geojson&alternatives=true';
+ const response=await fetch(url,{signal:AbortSignal.timeout(18000)});
+ if(!response.ok)throw Error();
+ const routes=(await response.json()).routes;
+ if(!routes?.length)throw Error();
+ const choices=document.querySelector('#routes');
+ choices.replaceChildren();
+ function show(route){
+   const coords=route.geometry.coordinates.map(([lng,lat])=>L.latLng(lat,lng));
+   overlay.clearLayers();points=[];
+   L.polyline(coords,{color:'#1b47be',weight:6}).addTo(overlay);
+   mark(coords[0]);mark(coords.at(-1));map.fitBounds(overlay.getBounds(),{padding:[38,38]});
+   stats.textContent=(sample?'Chennai example':'Requested drive')+' · '+(route.distance/1000).toFixed(2)+' km · '+Math.round(route.duration/60)+' min estimated';
+ }
+ routes.forEach((route,i)=>{
+   const b=document.createElement('button');
+   b.textContent=(i?'Alternative '+i:'Primary')+' · '+Math.round(route.duration/60)+' min';
+   b.onclick=()=>{if(!loading)show(route)};
+   choices.append(b)
+ });
+ show(routes[0]);
+ }catch{stats.textContent='Route unavailable. Try different points or reset the example.'}
+ finally{loading=false;go.disabled=points.length!==2}
+}
+map.on('click',({latlng})=>{
+ if(loading)return;
+ document.querySelector('#routes').replaceChildren();
+ if(points.length===2){overlay.clearLayers();points=[]}
+ mark(latlng);go.disabled=points.length!==2;
+ stats.textContent=go.disabled?'Choose your destination.':'Ready to calculate.';
+});
+document.querySelector('#gps').onclick=()=>{
+ if(loading)return;
+ if(!navigator.geolocation){stats.textContent='GPS unavailable. Choose two points manually.';return}
+ loading=true;go.disabled=true;stats.textContent='Waiting for location permission…';
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+   loading=false;overlay.clearLayers();points=[];document.querySelector('#routes').replaceChildren();
+   const pos=L.latLng(coords.latitude,coords.longitude);mark(pos);map.setView(pos,14);
+   stats.textContent='Choose a destination. Calculate shares coordinates with OSRM.';
+ },()=>{loading=false;go.disabled=points.length!==2;stats.textContent='Location unavailable. Choose the start manually.'},{timeout:12000,maximumAge:30000});
+};
+go.onclick=()=>draw(false);document.querySelector('#reset').onclick=()=>draw(true);draw(true);
+</script></html>

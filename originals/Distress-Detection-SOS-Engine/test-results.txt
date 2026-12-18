@@ -1,0 +1,6 @@
+Recorded results from the prepared local portfolio package (not a GitHub CI run).
+test_match ... ok
+test_normal ... ok
+test_review ... ok
+
+3 tests passed.

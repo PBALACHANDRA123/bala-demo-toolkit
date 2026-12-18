@@ -1,0 +1,21 @@
+{
+  "start": "Station",
+  "goal": "Campus",
+  "roads": [
+    [
+      "Station",
+      "Market",
+      45
+    ],
+    [
+      "Market",
+      "Campus",
+      35
+    ],
+    [
+      "Station",
+      "Campus",
+      120
+    ]
+  ]
+}

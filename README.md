@@ -21,6 +21,13 @@ Live: https://bala-demo-toolkit.pbalachandra002.workers.dev
 Every demo page carries its own caveat line, so nobody has to read this table to know what they are
 looking at.
 
+## The original repositories
+
+`originals/` holds the tracked files of the seven repositories these demos came from, unchanged:
+Python engines, their tests, benchmarks, evidence, design docs, Dockerfiles and CI. The toolkit runs
+JavaScript ports; the originals are kept so that nothing is lost if those repositories are ever
+removed. See `originals/README.md` for what lives only there.
+
 ## Consolidation without changing answers
 
 `parity/` holds the `expected.json` from each original repository, unchanged. The test suite runs the

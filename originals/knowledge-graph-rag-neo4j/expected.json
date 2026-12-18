@@ -1,0 +1,1 @@
+{"evidence":[{"subject":"Battery","relation":"powers","target":"Inverter","source":"manual-1"},{"subject":"Inverter","relation":"drives","target":"Motor","source":"manual-2"}]}
