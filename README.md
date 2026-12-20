@@ -1,9 +1,13 @@
 # Balu's demo toolkit
 
+[Live app](https://bala-demo-toolkit.pbalachandra002.workers.dev/) · [Code](https://github.com/PBALACHANDRA123/bala-demo-toolkit)
+
+![The front page: eight engines, each with a one-line statement of what it does](docs/screenshots/home.png)
+
+![Smart Traffic Navigation running: a least-cost route over the sample graph](docs/screenshots/traffic.png)
+
 Eight small engines that used to be eight separate portfolio repositories, now one Worker with a
 shared shell and one honest front page.
-
-Live: https://bala-demo-toolkit.pbalachandra002.workers.dev
 
 ## What is in it
 
