@@ -6,8 +6,9 @@
 
 ![Smart Traffic Navigation running: a least-cost route over the sample graph](docs/screenshots/traffic.png)
 
-Eight small engines that used to be eight separate portfolio repositories, now one Worker with a
-shared shell and one honest front page.
+[Compare routes](https://bala-demo-toolkit.pbalachandra002.workers.dev/#traffic) · [Check the phase-shift curve](docs/phase-shift.md) · [Inspect the tests](test/engines.test.mjs)
+
+Choose an example, change the input and run it in the shared Worker. Each result links to its implementation and the corresponding Python reference.
 
 ## What is in it
 
@@ -18,12 +19,11 @@ shared shell and one honest front page.
 | DAB Phase Shift | Ideal normalised power of a dual active bridge | Lossless model, no hardware, no switching losses |
 | PC Doctor | Turns three usage percentages into a review report | It reads the numbers you give it, it does not sample your machine |
 | GPUFlow Scheduler | FIFO vs shortest-job-first packing on a simulated pool | No GPUs are allocated, no cluster is touched |
-| MCP Audit Logs | SHA-256 hash chain over allowlisted tool events | Proves ordering and tampering, not legitimacy |
+| MCP Audit Logs | SHA-256 hash chain over allowlisted tool events | A trusted reference digest is needed to detect a changed sequence |
 | Knowledge Graph Retrieval | Bounded breadth-first expansion with sources | A local edge list, not a graph database |
 | AI SaaS Usage Planner | Per-tenant quotas and charges from your own rates | A projection, no billing system connected |
 
-Every demo page carries its own caveat line, so nobody has to read this table to know what they are
-looking at.
+The traffic and GPU examples use supplied inputs. The separate [Chennai map](https://pbalachandra123.github.io/chennai/) uses OSRM for road geometry.
 
 ## The original repositories
 
@@ -67,4 +67,4 @@ npm run build
 - The four products (DocuExtract, FraudScape, LocalMind, Relay) and the two newer builds
   (text-to-SQL analyst, ChurnGuard) are deliberately not in here; they have their own repositories and
   their own deployments.
-- Nothing was archived to build this. The original repositories are untouched.
+- Seven sets of earlier project files are available under [originals](originals). PC Doctor has its own [repository](https://github.com/PBALACHANDRA123/PCDoctor-AI-Diagnostics).

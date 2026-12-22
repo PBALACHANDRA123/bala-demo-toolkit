@@ -32,7 +32,20 @@ function open(id) {
   $('input').value = JSON.stringify(demo.sample, null, 2);
   $('result').textContent = 'Run the demo to see the result.';
   $('status').textContent = '';
-  $('source').textContent = `Original repository: ${demo.repo}`;
+  const owner = 'https://github.com/PBALACHANDRA123/';
+  const moduleLink = document.createElement('a');
+  moduleLink.textContent = 'View running code';
+  moduleLink.href = owner + 'bala-demo-toolkit/blob/main/demos/' + demo.id + '.mjs';
+  const reference = document.createElement('a');
+  reference.textContent = 'Python reference';
+  reference.href = owner + (id === 'pcdoctor' ? demo.repo : 'bala-demo-toolkit/tree/main/originals/' + demo.repo);
+  $('source').replaceChildren(moduleLink, ' · ', reference);
+  if (id === 'dab') {
+    const check = document.createElement('a');
+    check.href = owner + 'bala-demo-toolkit/blob/main/docs/phase-shift.md';
+    check.textContent = 'Check the curve';
+    $('source').append(' · ', check);
+  }
   $('run').dataset.id = demo.id;
 }
 

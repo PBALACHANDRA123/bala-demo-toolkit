@@ -56,7 +56,7 @@ test("messages flags the phrases it knows and says what it cannot do", async () 
   assert.equal(miss.human_review_suggested, false);
 });
 
-test("dab finds the peak at 45 degrees and refuses out-of-range phases", async () => {
+test("dab finds the peak at 90 degrees and refuses out-of-range phases", async () => {
   const result = await byId.get("dab").run({degrees: [0, 45, 90]});
   // 4x(1-x) with x = phase/pi peaks at x = 0.5, which is a 90 degree phase shift, at power 1.
   assert.equal(result.peak.degrees, 90);
@@ -79,4 +79,25 @@ test("engines refuse bad input instead of guessing", async () => {
   await assert.rejects(async () => byId.get("usage").run({tenants: {a: 1}, requests: [{id: "x", tenant: "b", input_tokens: 1, output_tokens: 1}], input_rate: 1, output_rate: 1}), /Unknown tenant/);
   await assert.rejects(async () => byId.get("knowledge").run({entity: "A", depth: 9, edges: []}), /between zero and five/);
   await assert.rejects(async () => byId.get("audit").run({events: [{request_id: "r1", tool: "t", outcome: "maybe"}]}), /Unknown outcome/);
+});
+
+test("the ideal DAB curve increases from 0 to 1 over all 91 whole-degree inputs", () => {
+  const degrees = Array.from({length: 91}, (_, i) => i);
+  const {points, peak} = byId.get("dab").run({degrees});
+  assert.equal(points.length, degrees.length);
+  for (const [i, point] of points.entries()) {
+    const expected = 1 - ((90 - i) / 90) ** 2;
+    assert.equal(point.degrees, i);
+    assert.ok(Math.abs(point.power - expected) <= 0.00000051, 'rounding at ' + i);
+    if (i > 0) assert.ok(point.power > points[i - 1].power);
+  }
+  assert.deepEqual(peak, {degrees: 90, power: 1});
+});
+
+test("DAB rejects invalid lists and finds the highest supplied phase in unsorted input", () => {
+  const run = byId.get("dab").run;
+  for (const degrees of [[], [-1], [91], ["45"], [NaN], [Infinity], Array(92).fill(0)]) {
+    assert.throws(() => run({degrees}));
+  }
+  assert.equal(run({degrees: [45, 15, 60, 0]}).peak.degrees, 60);
 });
